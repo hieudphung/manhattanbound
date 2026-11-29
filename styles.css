@@ -328,7 +328,7 @@ h1 { line-height:1.05; }
 }
 
 /* Final assessment uses the same fixed card shell, with reachable scrolling. */
-.metrocard > .challenge-page,.metrocard > .challenge-results,.metrocard > .feedback-page { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:30px 60px; }
+.metrocard > .challenge-page,.metrocard > .challenge-results { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:30px 60px; }
 .challenge-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:16px; margin:20px 0; }
 .challenge-options .sign-choice { transform:none; }
 .challenge-options .sign-choice > span { transform:scale(.925926); }
@@ -358,14 +358,10 @@ h1 { line-height:1.05; }
 .comparison dd { margin:0; font-weight:700; text-align:right; }
 .skill-summary { padding-left:22px; font-size:15px; }
 .skill-summary li { margin:5px 0; }
-#feedback-form { display:grid; gap:8px; max-width:760px; }
-#feedback-form label { margin-top:8px; font-weight:700; }
-#feedback-form select,#feedback-form textarea { width:100%; min-width:0; min-height:44px; font:inherit; padding:10px; border:1px solid #005da8; border-radius:3px; color:#003b70; background:#fff8e8; }
-#feedback-form textarea { resize:vertical; }
-select:focus-visible,textarea:focus-visible,a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
 .practice-submit:disabled { color:#003b70 !important; }
 @media(max-width:750px) {
- .metrocard > .challenge-page,.metrocard > .challenge-results,.metrocard > .feedback-page { padding:24px; }
+ .metrocard > .challenge-page,.metrocard > .challenge-results { padding:24px; }
  .challenge-options { grid-template-columns:1fr; gap:12px; }
  .challenge-options .direction-sign,.destination-display { min-height:116px; }
  .challenge-results .score { font-size:46px; }

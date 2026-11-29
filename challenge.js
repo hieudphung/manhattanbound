@@ -1,5 +1,4 @@
 const CHALLENGE_STORAGE_KEY = 'manhattanbound.challenge.v1';
-const FEEDBACK_STORAGE_KEY = 'manhattanbound.feedback.v1';
 const PRETEST_DRAFT_KEY = 'manhattanbound.pretest-draft.v1';
 const CHALLENGE = window.QUESTION_BANKS.challenge;
 let challengeStorageAvailable = true;
@@ -104,7 +103,7 @@ function challengeResults() {
   if (!a) { activityIntro('challenge'); return; }
   const bank = attemptBank(a);
   const skills = [...new Set(bank.map(q => q.skill))];
-  root.innerHTML = `<section class="panel challenge-results"><h1 class="question-title">Your Final Results</h1><div class="score">${a.score}<small> / 12 &middot; ${(a.score / 12 * 100).toFixed(1)}%</small></div><p>${challengeRecord.completedAttempts > 1 ? 'Latest retry. First completed challenge: ' + challengeRecord.firstAttempt.score + ' / 12 (' + (challengeRecord.firstAttempt.score / 12 * 100).toFixed(1) + '%).' : 'First completed challenge attempt.'}</p><h2>Assessment comparison</h2>${comparisonMarkup()}<p class="assessment-note">This compares performance within this website. Different questions and lengths, prior experience and retries affect scores; the difference does not prove that learning occurred.</p><h2>Skills in this attempt</h2><ul class="skill-summary">${skills.map(skill => { const items = bank.map((q,i) => ({q,i})).filter(item => item.q.skill === skill); const n = items.filter(item => a.answers[item.i] === item.q.answer).length; return `<li><strong>${safe(skill)}: ${n} / ${items.length}.</strong> ${n === items.length ? 'Both decisions correct.' : 'Review the missed decisions; this is a limited sample.'}</li>`; }).join('')}</ul>${challengeNotice()}<button class="inline-action" id="open-feedback">Optional experience feedback</button><p class="assessment-note">Check <a href="https://www.mta.info/" target="_blank" rel="noopener">official MTA service information</a> before traveling.</p></section><div class="card-strip navigation-strip"><nav class="results-actions" aria-label="Final results navigation"><button class="transit-button" id="challenge-home">Home</button><button class="transit-button" id="challenge-lessons">Review Lessons</button><button class="transit-button" id="challenge-review">Review Answers</button>${challengeRecord.completedAttempts > 1 ? '<button class="transit-button" id="challenge-review-first">Review First Attempt</button>' : ''}<button class="transit-button" id="challenge-retry">Try Again</button></nav></div>`;
+  root.innerHTML = `<section class="panel challenge-results"><h1 class="question-title">Your Final Results</h1><div class="score">${a.score}<small> / 12 &middot; ${(a.score / 12 * 100).toFixed(1)}%</small></div><p>${challengeRecord.completedAttempts > 1 ? 'Latest retry. First completed challenge: ' + challengeRecord.firstAttempt.score + ' / 12 (' + (challengeRecord.firstAttempt.score / 12 * 100).toFixed(1) + '%).' : 'First completed challenge attempt.'}</p><h2>Assessment comparison</h2>${comparisonMarkup()}<p class="assessment-note">This compares performance within this website. Different questions and lengths, prior experience and retries affect scores; the difference does not prove that learning occurred.</p><h2>Skills in this attempt</h2><ul class="skill-summary">${skills.map(skill => { const items = bank.map((q,i) => ({q,i})).filter(item => item.q.skill === skill); const n = items.filter(item => a.answers[item.i] === item.q.answer).length; return `<li><strong>${safe(skill)}: ${n} / ${items.length}.</strong> ${n === items.length ? 'Both decisions correct.' : 'Review the missed decisions; this is a limited sample.'}</li>`; }).join('')}</ul>${challengeNotice()}<p class="assessment-note">Check <a href="https://www.mta.info/" target="_blank" rel="noopener">official MTA service information</a> before traveling.</p></section><div class="card-strip navigation-strip"><nav class="results-actions" aria-label="Final results navigation"><button class="transit-button" id="challenge-home">Home</button><button class="transit-button" id="challenge-lessons">Review Lessons</button><button class="transit-button" id="challenge-review">Review Answers</button>${challengeRecord.completedAttempts > 1 ? '<button class="transit-button" id="challenge-review-first">Review First Attempt</button>' : ''}<button class="transit-button" id="challenge-retry">Try Again</button></nav></div>`;
   sizeCard();
   document.getElementById('challenge-home').onclick = returnHome;
   document.getElementById('challenge-lessons').onclick = returnHome;
@@ -112,7 +111,6 @@ function challengeResults() {
   const reviewFirst = document.getElementById('challenge-review-first');
   if (reviewFirst) reviewFirst.onclick = () => challengeReview(0, true);
   document.getElementById('challenge-retry').onclick = () => startChallenge(true);
-  document.getElementById('open-feedback').onclick = feedbackPage;
   focusHeading();
 }
 function challengeReview(i, first = false) {
@@ -124,43 +122,14 @@ function challengeReview(i, first = false) {
   document.getElementById('challenge-review-previous').onclick = () => { if(i > 0) challengeReview(i-1, first); };
   document.getElementById('challenge-review-next').onclick = () => i === 11 ? challengeResults() : challengeReview(i+1, first);
 }
-let feedbackDraft = readFeedback();
-function readFeedback() {
-  try {
-    const f = JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '{}');
-    return {familiarity:['none','some','frequent'].includes(f.familiarity) ? f.familiarity : '', clarity:rating(f.clarity), confidence:rating(f.confidence), usefulness:rating(f.usefulness), comments:typeof f.comments === 'string' ? f.comments.slice(0,2000) : ''};
-  } catch { return {}; }
-}
-function rating(value) { return ['1','2','3','4','5'].includes(String(value)) ? String(value) : ''; }
-function feedbackPage() {
-  const select = (id,label,options) => `<label for="${id}">${label}</label><select id="${id}" name="${id}"><option value="">Choose (optional)</option>${options.map(([v,t]) => `<option value="${v}" ${feedbackDraft[id] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-  const ratings = ['1','2','3','4','5'].map(n => [n,n]);
-  root.innerHTML = `<section class="panel feedback-page"><h1 class="question-title">Optional Feedback</h1><p>Participation is voluntary. Responses stay in this browser; nothing is sent to a server. Export the file if you choose to share it with the project author.</p><form id="feedback-form">${select('familiarity','Previous experience with NYC transit',[['none','No previous experience'],['some','Some experience'],['frequent','Frequent rider']])}${select('clarity','Lessons were easy to understand (1 = strongly disagree, 5 = strongly agree)',ratings)}${select('confidence','Confidence navigating this route (1 = very low, 5 = very high)',ratings)}${select('usefulness','Recreated signs seem useful for real-life navigation (1 = strongly disagree, 5 = strongly agree)',ratings)}<label for="comments">What was confusing or could improve? (optional; please omit personal information)</label><textarea id="comments" name="comments" maxlength="2000" rows="3">${safe(feedbackDraft.comments || '')}</textarea><p id="feedback-status" role="status">Changes are saved locally when possible.</p><button class="inline-action" type="button" id="feedback-export">Export Feedback (JSON)</button></form></section><div class="card-strip navigation-strip"><nav class="results-actions"><button class="transit-button" id="feedback-home">Home</button><button class="transit-button" id="feedback-results">Results</button></nav></div>`;
-  const form = document.getElementById('feedback-form');
-  form.onsubmit = event => event.preventDefault();
-  form.oninput = () => {
-    feedbackDraft = Object.fromEntries(new FormData(form));
-    try {localStorage.setItem(FEEDBACK_STORAGE_KEY,JSON.stringify(feedbackDraft)); document.getElementById('feedback-status').textContent = 'Saved in this browser only. Not submitted.';}
-    catch { document.getElementById('feedback-status').textContent = 'Browser storage is unavailable. You can still export during this visit.'; }
-  };
-  document.getElementById('feedback-export').onclick = () => {
-    form.oninput();
-    const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),responses:feedbackDraft},null,2)],{type:'application/json'}));
-    const link = document.createElement('a'); link.href=url; link.download='manhattan-bound-feedback.json'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
-    document.getElementById('feedback-status').textContent = 'Export requested. Nothing was submitted to a server.';
-  };
-  document.getElementById('feedback-home').onclick = returnHome;
-  document.getElementById('feedback-results').onclick = challengeResults;
-  sizeCard(); focusHeading();
-}
 function resetSavedProgress() {
-  if (!confirm('Reset all Manhattan Bound progress in this browser? This deletes the original pretest baseline, lessons, challenge attempts and optional feedback. This cannot be undone.')) return;
+  if (!confirm('Reset all Manhattan Bound progress in this browser? This deletes the original pretest baseline, lessons and challenge attempts. This cannot be undone.')) return;
   let failed = false;
-  for (const key of [PRETEST_STORAGE_KEY,PRETEST_DRAFT_KEY,LESSON_STORAGE_KEY,CHALLENGE_STORAGE_KEY,FEEDBACK_STORAGE_KEY]) {
+  for (const key of [PRETEST_STORAGE_KEY,PRETEST_DRAFT_KEY,LESSON_STORAGE_KEY,CHALLENGE_STORAGE_KEY]) {
     try { localStorage.removeItem(key); } catch { failed = true; }
   }
   if (failed) { alert('Some browser records could not be deleted. Progress has not been reset for this visit. Check browser storage settings and try again.'); return; }
-  pretestRecord=null; pretestResultAttempt=null; pretestDraftNotice=''; previousPretestDraft=null; choices=[]; firstAttemptScore=null; completedAttempts=0; lessonProgress={}; challengeRecord=emptyChallenge(); feedbackDraft={}; index=0;
+  pretestRecord=null; pretestResultAttempt=null; pretestDraftNotice=''; previousPretestDraft=null; choices=[]; firstAttemptScore=null; completedAttempts=0; lessonProgress={}; challengeRecord=emptyChallenge(); index=0;
   returnHome();
 }
 let pretestDraftNotice = '';
